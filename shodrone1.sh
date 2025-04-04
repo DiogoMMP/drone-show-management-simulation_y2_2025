@@ -7,16 +7,21 @@ echo "Checking if build is necessary..."
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 TARGET_DIR="$PROJECT_DIR/shodrone.app1/target"
 JAR_FILE="$TARGET_DIR/shodrone.app1-0.1.0.jar"
-HASH_FILE="$PROJECT_DIR/target/.build_hash"
+HASH_FILE="$PROJECT_DIR/hash_builds/.build_hash"
 
 # Compute the current source hash (excluding target directory!)
 SOURCE_HASH=$(find "$PROJECT_DIR" -type f \( -name "*.java" -o -name "pom.xml" \) ! -path "*/target/*" -exec sha256sum {} + | sort -k2 | sha256sum | awk '{ print $1 }')
+
+# Remove all spaces from the SOURCE_HASH
+SOURCE_HASH=$(echo "$SOURCE_HASH" | tr -d '[:space:]')
 
 echo "Computed Source Hash: $SOURCE_HASH"
 
 # Load the previous hash (if exists)
 if [ -f "$HASH_FILE" ]; then
     PREVIOUS_HASH=$(cat "$HASH_FILE")
+    # Remove all spaces from the PREVIOUS_HASH
+    PREVIOUS_HASH=$(echo "$PREVIOUS_HASH" | tr -d '[:space:]')
     echo "Previous Source Hash: $PREVIOUS_HASH"
 else
     PREVIOUS_HASH=""
