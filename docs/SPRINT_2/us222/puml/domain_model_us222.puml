@@ -1,0 +1,15 @@
+@startuml
+
+class Customer <<Entity>> <<root>>{
+
+}
+
+class CustomerRepresentative <<Entity>>{
+
+}
+
+'Customer -> x
+
+Customer  --> "1..*" CustomerRepresentative : represented by
+
+@enduml
