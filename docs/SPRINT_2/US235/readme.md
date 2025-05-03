@@ -10,9 +10,9 @@ The show request should also provide the show request status information.
 \
 Requirements: Done
 
-Analysis: In Progress
+Analysis: Done
 
-Design: TODO
+Design: In Progress
 
 Implement: TODO
 
@@ -35,16 +35,16 @@ The show request status information should be provided.
 ---
 **Dependencies/References:**
 
-- US211 - As Administrator, I want to be able to register users of the backoffice\
-The CRM Manager and CRM Collaborator must be registered before this functionality is executed
+- US211 - As Administrator, I want to be able to register users of the backoffice.\
+  The CRM Manager and CRM Collaborator must be registered before this functionality is executed
 
 
 - US220 - As a CRM Collaborator, I want to register a customer, 
-and that the system automatically creates a customer representative for that customer\
-The client must be registered before this functionality is executed
+  and that the system automatically creates a customer representative for that customer.\
+  The client must be registered before this functionality is executed
  
 
-- US230 - As a CRM Collaborator. I want to register (create) a show request\
+- US230 - As a CRM Collaborator. I want to register (create) a show request.\
   In order to list any Show Request, it should be created before this functionality is executed
 
 
