@@ -141,9 +141,4 @@ public class AddCustomerRepresentativeUI extends AbstractUI {
             }
         } while (true);
     }
-
-    public static void main(String[] args) {
-        AddCustomerRepresentativeUI ui = new AddCustomerRepresentativeUI();
-        ui.show();
-    }
 }

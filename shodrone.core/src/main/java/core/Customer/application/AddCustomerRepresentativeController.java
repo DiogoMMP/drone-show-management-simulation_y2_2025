@@ -28,7 +28,7 @@ public class AddCustomerRepresentativeController {
     }
 
     public Iterable<Customer> listCustomers() {
-        return customerRepository.findAll();
+        return customerRepository.findAllCreatedCustomers();
     }
 
     public List<String> availableCountries() {
