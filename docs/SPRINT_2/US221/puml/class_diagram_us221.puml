@@ -1,27 +1,34 @@
 @startuml
 set separator none
+left to right direction
+
 
 package "Domain" #DDDDDD {
 
     package "Repository " #DDDDDD {
         Interface CustomerRepository <<Repository>> {
-            + getCustomers() : List<Customer>
+            + findAllCreatedCustomers() : Iterable<Customer>
         }
 
         Interface RepositoryFactory <<Factory>> {
             - RepositoryFactory()
-            + getCustomerRepository() : CustomerRepository
+            + customers() : CustomerRepository
+            + shodroneUsers() : ShodroneUserRepository
+        }
+
+        Interface ShodroneUserRepository <<Repository>> {
+            + findByUsername(username) : ShodroneUser
+            + findByEmail(email) : ShodroneUser
         }
 
     }
 
     class Customer <<Entity>> {
         + Customer (name, address, vat, status, type)
-        + addRepresentative (representative)
+        + addCustomerRepresentative (representative)
     }
     class CustomerRepresentative <<Entity>> {
-        + CustomerRepresentative (name, position, email, phoneNumber)
-        + setCustomer (customer)
+        + CustomerRepresentative (name, position, email, phoneNumber, status, customer)
     }
 
     class Address <<Value Object>> {
@@ -51,6 +58,13 @@ package "Domain" #DDDDDD {
 
     enum CustomerRepresentativeStatus <<Value Object>>{
     }
+
+    class ShodroneUser <<Entity>> {
+        + ShodroneUser (phoneNumber, systemUser)
+    }
+
+    class SystemUser <<Entity>> {
+    }
 }
 
 package "UI" #DDDDDD {
@@ -61,8 +75,8 @@ package "UI" #DDDDDD {
 
 package "Controller" #DDDDDD {
     class AddCustomerRepresentativeController <<Controller>> {
-        + registerNewRepresentativeOfCustomer(customer, representative)
-        + listAllCustomers()
+        + addCustomerRepresentative(customer, representative, username, password, phoneNumber)
+        + listCustomers()
     }
 }
 
@@ -72,6 +86,12 @@ package "persistence.impl.jpa" #DDDDDD {
 
     class JpaRepositoryFactory <<Factory>> {
         - JpaRepositoryFactory()
+        + customers() : CustomerRepository
+    }
+
+    class JpaShodroneUserRepository <<Repository>> {
+        + findByUsername(username) : ShodroneUser
+        + findByEmail(email) : ShodroneUser
     }
 
 }
@@ -82,12 +102,18 @@ package "persistence.impl.inmemory" #DDDDDD {
 
     class InMemoryRepositoryFactory <<Factory>> {
         - InMemoryRepositoryFactory()
+        + customers() : CustomerRepository
+    }
+
+    class InMemoryShodroneUserRepository <<Repository>> {
+        + findByUsername(username) : ShodroneUser
+        + findByEmail(email) : ShodroneUser
     }
 }
 
 package "persistence" #DDDDDD {
     class PersistenceContext {
-        getRepositoryFactory() : RepositoryFactory
+        repositories() : RepositoryFactory
     }
 }
 
@@ -105,29 +131,49 @@ CustomerRepresentative --> "1" Email : email
 CustomerRepresentative --> "1" PhoneNumber : phoneNumber
 CustomerRepresentative --> "1" CustomerRepresentativeStatus : status
 
+ShodroneUser --> "1" SystemUser : user
+ShodroneUser --> "1" PhoneNumber : phoneNumber
+ShodroneUser ..> "1" CustomerRepresentative
+ShodroneUser --> "1" Email : email
 
-RepositoryFactory ..> CustomerRepository : getCustomers()
+RepositoryFactory ..> CustomerRepository : customers()
+RepositoryFactory ..> ShodroneUserRepository : shodroneUsers()
 
 CustomerRepository --> "0..*" Customer : customers
 
 AddCustomerRepresentativeUI ..> AddCustomerRepresentativeController
-AddCustomerRepresentativeController ..> RepositoryFactory : getFigureRepository()
-AddCustomerRepresentativeController ..> CustomerRepository : getCustomers()
-AddCustomerRepresentativeController ..> PersistenceContext : getRepositoryFactory()
+AddCustomerRepresentativeController ..> RepositoryFactory : customers()
+AddCustomerRepresentativeController ..> RepositoryFactory : shodroneUsers()
+AddCustomerRepresentativeController ..> CustomerRepository : customers()
+AddCustomerRepresentativeController ..> PersistenceContext : repositories()
+AddCustomerRepresentativeController ..> ShodroneUserRepository : shodroneUsers()
 
 
 PersistenceContext ..> JpaRepositoryFactory : JpaRepositoryFactory()
 PersistenceContext ..> InMemoryRepositoryFactory : InMemoryRepositoryFactory()
-PersistenceContext ..> RepositoryFactory : getCustomerRepository()
+PersistenceContext ..> RepositoryFactory : customers()
+PersistenceContext ..> JpaShodroneUserRepository : JpaShodroneUserRepository()
+PersistenceContext ..> InMemoryShodroneUserRepository : InMemoryShodroneUserRepository()
+PersistenceContext ..> ShodroneUserRepository : shodroneUsers()
 
-JpaRepositoryFactory ...|> RepositoryFactory : getCustomerRepository()
+JpaRepositoryFactory ...|> RepositoryFactory : customers()
 JpaRepositoryFactory ..> JpaCustomerRepository
 
-JpaCustomerRepository ..|> CustomerRepository : getCustomers()
+JpaCustomerRepository ..|> CustomerRepository : findAllCreatedCustomers()
 
-InMemoryRepositoryFactory .|> RepositoryFactory : getCustomerRepository()
+
+InMemoryRepositoryFactory .|> RepositoryFactory : customers()
 InMemoryRepositoryFactory ..> InMemoryCustomerRepository
 
-InMemoryCustomerRepository ..|> CustomerRepository : getCustomers()
+InMemoryCustomerRepository ..|> CustomerRepository : findAllCreatedCustomers()
+
+
+JpaShodroneUserRepository ..|> ShodroneUserRepository : findByUsername()
+JpaShodroneUserRepository ..|> ShodroneUserRepository : findByEmail()
+InMemoryShodroneUserRepository ..|> ShodroneUserRepository : findByUsername()
+InMemoryShodroneUserRepository ..|> ShodroneUserRepository : findByEmail()
+
+ShodroneUserRepository --> "0..*" ShodroneUser : shodroneUsers
+
 
 @enduml
