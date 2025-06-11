@@ -2,16 +2,10 @@ package Server.protocol;
 
 import core.Daemon.customerApp.Controller.UserAppServerController;
 import core.Daemon.reporting.proposals.DeliveryReporting;
-import core.Daemon.reporting.shows.ShowReporting;
-import core.Drone.domain.Entities.Drone;
-import core.Figure.domain.Entities.Figure;
-import core.ModelOfDrone.domain.Entities.Model;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
-public class GetProposalsRequest extends UserAppRequest {
+public class GetProposalsRequest extends UserAppRequest{
     private final String vatNumber;
 
     public GetProposalsRequest(final UserAppServerController controller, final String inputRequest, String vatNumber) {
